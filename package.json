@@ -1,0 +1,33 @@
+{
+  "name": "bookstore-inventory",
+  "version": "1.0.0",
+  "description": "A comprehensive bookstore inventory management system",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "db:create": "node scripts/createTables.js",
+    "db:seed": "node scripts/seedData.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "dotenv": "^16.0.3",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-validator": "^6.15.0",
+    "method-override": "^3.0.0",
+    "pg": "^8.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "express",
+    "postgresql",
+    "inventory",
+    "bookstore",
+    "crud"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

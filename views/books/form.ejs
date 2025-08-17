@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Bookstore Inventory</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-book-open me-2"></i>Bookstore Inventory
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/books">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Books
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Header -->
+                    <div class="mb-4">
+                        <h1 class="h2"><%= title %></h1>
+                        <p class="text-muted">Fill in the details below to <%= book.id ? 'update' : 'add' %> the book</p>
+                    </div>
+
+                    <!-- Error Messages -->
+                    <% if (errors && errors.length > 0) { %>
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Please fix the following errors:</h6>
+                            <ul class="mb-0">
+                                <% errors.forEach(error => { %>
+                                    <li><%= error.msg %></li>
+                                <% }); %>
+                            </ul>
+                        </div>
+                    <% } %>
+
+                    <!-- Form -->
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="POST" action="<%= book.id ? `/books/${book.id}` : '/books' %>">
+                                <% if (book.id) { %>
+                                    <input type="hidden" name="_method" value="PUT">
+                                    <% if (title.includes('Edit')) { %>
+                                        <div class="mb-3">
+                                            <label for="adminPassword" class="form-label">Admin Password <span class="text-danger">*</span></label>
+                                            <input type="password" class="form-control" id="adminPassword" name="adminPassword" required>
+                                            <small class="text-muted">Required for editing books</small>
+                                        </div>
+                                    <% } %>
+                                <% } %>
+
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="title" name="title" 
+                                                   value="<%= book.title || '' %>" required maxlength="200">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="isbn" class="form-label">ISBN</label>
+                                            <input type="text" class="form-control" id="isbn" name="isbn" 
+                                                   value="<%= book.isbn || '' %>" maxlength="17"
+                                                   placeholder="978-0-123456-78-9">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" name="description" 
+                                              rows="4" maxlength="2000" placeholder="Enter book description..."><%= book.description || '' %></textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="category_id" class="form-label">Category</label>
+                                            <select class="form-select" id="category_id" name="category_id">
+                                                <option value="">Select a category</option>
+                                                <% categories.forEach(category => { %>
+                                                    <option value="<%= category.id %>" 
+                                                            <%= book.category_id == category.id ? 'selected' : '' %>>
+                                                        <%= category.name %>
+                                                    </option>
+                                                <% }); %>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="publication_date" class="form-label">Publication Date</label>
+                                            <input type="date" class="form-control" id="publication_date" name="publication_date" 
+                                                   value="<%= book.publication_date || '' %>">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="price" class="form-label">Price ($) <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" id="price" name="price" 
+                                                   value="<%= book.price || '' %>" step="0.01" min="0" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="stock_quantity" class="form-label">Stock Quantity <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" 
+                                                   value="<%= book.stock_quantity || '' %>" min="0" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Authors <span class="text-danger">*</span></label>
+                                    <div class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
+                                        <% if (authors.length === 0) { %>
+                                            <p class="text-muted mb-0">
+                                                No authors available. <a href="/authors/new">Add an author first</a>.
+                                            </p>
+                                        <% } else { %>
+                                            <div class="row">
+                                                <% authors.forEach(author => { %>
+                                                    <div class="col-md-6">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                   id="author<%= author.id %>" name="authors" 
+                                                                   value="<%= author.id %>"
+                                                                   <%= selectedAuthors.includes(author.id.toString()) ? 'checked' : '' %>>
+                                                            <label class="form-check-label" for="author<%= author.id %>">
+                                                                <%= author.first_name %> <%= author.last_name %>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                <% }); %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <small class="text-muted">Select at least one author for this book</small>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        <%= book.id ? 'Update' : 'Create' %> Book
+                                    </button>
+                                    <a href="/books" class="btn btn-secondary">
+                                        <i class="fas fa-times me-1"></i>Cancel
+                                    </a>
+                                    <% if (!book.id && authors.length === 0) { %>
+                                        <a href="/authors/new" class="btn btn-outline-success ms-auto">
+                                            <i class="fas fa-plus me-1"></i>Add New Author
+                                        </a>
+                                    <% } %>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Character counter for description
+        const description = document.getElementById('description');
+        const counter = document.createElement('small');
+        counter.className = 'text-muted';
+        description.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const remaining = 2000 - description.value.length;
+            counter.textContent = `${remaining} characters remaining`;
+            counter.className = remaining < 100 ? 'text-warning' : 'text-muted';
+        }
+        
+        description.addEventListener('input', updateCounter);
+        updateCounter();
+    </script>
+</body>
+</html>
